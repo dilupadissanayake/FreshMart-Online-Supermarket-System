@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - User Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin: 20px;
+            min-height: calc(100vh - 40px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .dashboard-header {
+            background: var(--light);
+            color: var(--dark);
+            border-radius: 20px 20px 0 0;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .table-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .table-card .card-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1.5rem;
+        }
+
+        .table th {
+            border: none;
+            font-weight: 600;
+            color: var(--dark);
+            background: #f8f9fa;
+            padding: 1rem;
+        }
+
+        .table td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: var(--transition);
+        }
+
+        .table tbody tr:hover {
+            background: var(--light);
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid var(--gray);
+            color: var(--dark);
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--light);
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 2px;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .search-box {
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+        }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        .alert-success {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            color: var(--dark);
+        }
+
+        .alert-info {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="h2 mb-2"><i class="fas fa-tachometer-alt me-3"></i>Admin Dashboard</h1>
+                <p class="mb-0 text-muted">Manage users and monitor system activity</p>
+            </div>
+                <div class="col-auto">
+                    <a th:href="@{/admin/staff/create}" class="btn btn-primary me-2">
+                        <i class="fas fa-plus me-2"></i>Add Staff Member
+                    </a>
+                    <a th:href="@{/admin/products}" class="btn btn-primary me-2">
+                        <i class="fas fa-box me-2"></i>Manage Products
+                    </a>
+                    <a th:href="@{/admin/categories}" class="btn btn-primary me-2">
+                        <i class="fas fa-tags me-2"></i>Manage Categories
+                    </a>
+                    <a th:href="@{/admin/orders}" class="btn btn-primary me-2">
+                        <i class="fas fa-shopping-bag me-2"></i>Manage Orders
+                    </a>
+                    <a th:href="@{/admin/feedback}" class="btn btn-primary me-2">
+                        <i class="fas fa-comment-dots me-2"></i>Manage Feedback
+                    </a>
+                    <a th:href="@{/profile/change-password}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-lock me-2"></i>Change Password
+                    </a>
+                    <a th:href="@{/logout}" class="btn btn-outline-secondary">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </a>
+                </div>
+        </div>
+    </div>
+
+    <!-- Success Messages -->
+    <div th:if="${param.updateSuccess}" class="container-fluid">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:if="${param.updateSuccess == 'customer'}">Customer updated successfully!</span>
+            <span th:if="${param.updateSuccess == 'staff'}">Staff member updated successfully!</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div th:if="${param.deleteSuccess}" class="container-fluid">
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <span th:if="${param.deleteSuccess == 'customer'}">Customer deleted successfully!</span>
+            <span th:if="${param.deleteSuccess == 'staff'}">Staff member deleted successfully!</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-xl-4 col-md-6">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${customers.size()}">0</h3>
+                                <p class="card-text text-muted mb-0">Total Customers</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${staff.size()}">0</h3>
+                                <p class="card-text text-muted mb-0">Staff Members</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${products.size()}">0</h3>
+                                <p class="card-text text-muted mb-0">Total Products</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${categories.size()}">0</h3>
+                                <p class="card-text text-muted mb-0">Categories</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon">
+                                    <i class="fas fa-tags"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4 col-md-6">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${lowStockProducts.size()}">0</h3>
+                                <p class="card-text text-muted mb-0">Low Stock Items</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon" style="background: rgba(231, 76, 60, 0.1); color: var(--accent);">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="table-card">
+                    <div class="card-header">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-users me-2"></i>Customers
+                                    <span class="badge bg-primary ms-2" th:text="${customers.size()}">0</span>
+                                </h5>
+                            </div>
+                            <div class="col-auto">
+                                <div class="input-group search-box" style="width: 300px;">
+                                    <span class="input-group-text bg-transparent border-0">
+                                        <i class="fas fa-search text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control search-box" placeholder="Search customers...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>Customer</th>
+                                    <th>Contact</th>
+                                    <th>Location</th>
+                                    <th>Loyalty</th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="customer, stat : ${customers}">
+                                    <td>
+                                        <div class="user-avatar">
+                                            <span th:text="${customer.name.substring(0, 1).toUpperCase()}">J</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <h6 class="mb-1" th:text="${customer.name}">John Doe</h6>
+                                            <small class="text-muted" th:text="${customer.email}">john@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td th:text="${customer.phone}">1234567890</td>
+                                    <td>
+                                        <small class="text-muted" th:text="${customer.address}">123 Main St</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success" th:text="${customer.loyaltyPoints} + ' pts'">0 pts</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/admin/customers/edit/{id}(id=${customer.userId})}"
+                                           class="btn btn-outline-primary action-btn" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/admin/users/reset-password/{id}(id=${customer.userId})}"
+                                           class="btn btn-outline-warning action-btn" title="Reset Password">
+                                            <i class="fas fa-key"></i>
+                                        </a>
+                                        <form th:action="@{/admin/customers/delete/{id}(id=${customer.userId})}"
+                                              method="post" style="display: inline;"
+                                              onsubmit="return confirm('Are you sure you want to permanently delete this customer?');">
+                                            <button type="submit" class="btn btn-outline-danger action-btn" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${customers.empty}">
+                                    <td colspan="6" class="text-center py-4">
+                                        <i class="fas fa-users fa-2x text-muted mb-3"></i>
+                                        <p class="text-muted mb-0">No customers found</p>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Products Section -->
+        <div class="row g-4 mb-4" th:if="${!lowStockProducts.empty}">
+            <div class="col-12">
+                <div class="table-card">
+                    <div class="card-header">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2" style="color: var(--accent);"></i>Low Stock Alert
+                                    <span class="badge bg-danger ms-2" th:text="${lowStockProducts.size()}">0</span>
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Reorder Level</th>
+                                    <th>Category</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="product : ${lowStockProducts}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img th:src="${product.imageUrl}" th:alt="${product.title}" 
+                                                 style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 12px;">
+                                            <div>
+                                                <h6 class="mb-1" th:text="${product.title}">Product Name</h6>
+                                                <small class="text-muted" th:text="${product.description}">Description</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-danger" th:text="${product.quantity}">0</span>
+                                    </td>
+                                    <td th:text="${product.reorderLevel}">10</td>
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${product.category}">Category</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/admin/products/edit/{id}(id=${product.id})}" 
+                                           class="btn btn-outline-primary action-btn" title="Edit Product">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Section -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="table-card">
+                    <div class="card-header">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-user-tie me-2"></i>Staff Members
+                                    <span class="badge bg-primary ms-2" th:text="${staff.size()}">0</span>
+                                </h5>
+                            </div>
+                            <div class="col-auto">
+                                <div class="input-group search-box" style="width: 300px;">
+                                    <span class="input-group-text bg-transparent border-0">
+                                        <i class="fas fa-search text-muted"></i>
+                                    </span>
+                                    <input type="text" class="form-control search-box" placeholder="Search staff...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>Staff Member</th>
+                                    <th>Contact</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="staffMember, stat : ${staff}">
+                                    <td>
+                                        <div class="user-avatar">
+                                            <span th:text="${staffMember.name.substring(0, 1).toUpperCase()}">J</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <h6 class="mb-1" th:text="${staffMember.name}">Jane Smith</h6>
+                                            <small class="text-muted" th:text="${staffMember.email}">jane@example.com</small>
+                                        </div>
+                                    </td>
+                                    <td th:text="${staffMember.phone}">0987654321</td>
+                                    <td>
+                                            <span class="badge"
+                                                  th:classappend="${staffMember.staffRole == 'MANAGER'} ? 'bg-primary' :
+                                                  (${staffMember.staffRole == 'IT_SUPPORT'} ? 'bg-info' : 'bg-success')"
+                                                  th:text="${staffMember.staffRole}">MANAGER</span>
+                                    </td>
+                                    <td th:text="${staffMember.department}">Operations</td>
+                                    <td>
+                                        <a th:href="@{/admin/staff/edit/{id}(id=${staffMember.userId})}"
+                                           class="btn btn-outline-primary action-btn" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a th:href="@{/admin/users/reset-password/{id}(id=${staffMember.userId})}"
+                                           class="btn btn-outline-warning action-btn" title="Reset Password">
+                                            <i class="fas fa-key"></i>
+                                        </a>
+                                        <form th:action="@{/admin/staff/delete/{id}(id=${staffMember.userId})}"
+                                              method="post" style="display: inline;"
+                                              onsubmit="return confirm('Are you sure you want to permanently delete this staff member?');">
+                                            <button type="submit" class="btn btn-outline-danger action-btn" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${staff.empty}">
+                                    <td colspan="6" class="text-center py-4">
+                                        <i class="fas fa-user-tie fa-2x text-muted mb-3"></i>
+                                        <p class="text-muted mb-0">No staff members found</p>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Statistics -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${totalOrders}">0</h3>
+                                <p class="card-text text-muted mb-0">Total Orders</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon" style="background: rgba(46, 204, 113, 0.1); color: var(--primary);">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${pendingOrders}">0</h3>
+                                <p class="card-text text-muted mb-0">Pending Orders</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon" style="background: rgba(243, 156, 18, 0.1); color: #f39c12;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${totalFeedback}">0</h3>
+                                <p class="card-text text-muted mb-0">Total Feedback</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon" style="background: rgba(52, 152, 219, 0.1); color: var(--secondary);">
+                                    <i class="fas fa-comment-dots"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card h-100">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h3 class="card-title h1 fw-bold" th:text="${pendingFeedback}">0</h3>
+                                <p class="card-text text-muted mb-0">Pending Feedback</p>
+                            </div>
+                            <div class="col-auto">
+                                <div class="stat-icon" style="background: rgba(231, 76, 60, 0.1); color: var(--accent);">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Search functionality
+        const searchInputs = document.querySelectorAll('.search-box');
+        searchInputs.forEach(input => {
+            input.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const table = this.closest('.table-card').querySelector('tbody');
+                const rows = table.querySelectorAll('tr');
+
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        });
+    });
+</script>
+</body>
+</html>

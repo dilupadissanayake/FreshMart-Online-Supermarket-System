@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Management - FreshMart Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 20px;
+        }
+
+        .nav-icons a {
+            color: var(--dark);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-icons a:hover {
+            color: var(--primary);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stats-icon.primary {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .stats-icon.secondary {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .stats-icon.accent {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent);
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: visible; /* Changed from hidden to visible */
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            position: relative; /* Added for proper z-index context */
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .order-header {
+            background: var(--light);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .order-body {
+            padding: 1.5rem;
+            position: relative; /* Added for proper z-index context */
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: #f39c12;
+        }
+
+        .status-confirmed {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-processing {
+            background: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+
+        .status-shipped {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .status-delivered {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+
+        .status-cancelled {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid var(--gray);
+            color: var(--dark);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--light);
+        }
+
+        .filter-tabs {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-right: 0.5rem;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: var(--light);
+        }
+
+        /* Fix for dropdown forms */
+        .dropdown-menu {
+            z-index: 1060 !important; /* Higher z-index to appear above other elements */
+            position: absolute !important;
+        }
+
+        .dropdown-menu form {
+            margin: 0;
+        }
+
+        .dropdown-menu .dropdown-item {
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 0;
+        }
+
+        .dropdown-menu .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Ensure the dropdown button group has proper z-index context */
+        .btn-group {
+            position: relative;
+            z-index: 1061;
+        }
+
+        /* Fix for order card overflow */
+        .order-card {
+            overflow: visible !important;
+        }
+
+        .order-body {
+            overflow: visible !important;
+        }
+    </style>
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="container">
+        <div class="header-content d-flex justify-content-between align-items-center">
+            <div class="logo">
+                <i class="fas fa-shopping-basket"></i>
+                <span>FreshMart Admin</span>
+            </div>
+            <div class="nav-icons">
+                <a th:href="@{/admin/dashboard}" title="Dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                </a>
+                <a th:href="@{/admin/products}" title="Products">
+                    <i class="fas fa-box"></i>
+                </a>
+                <a th:href="@{/admin/orders}" title="Orders" style="color: var(--primary);">
+                    <i class="fas fa-shopping-bag"></i>
+                </a>
+                <a th:href="@{/logout}" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shopping-bag me-2"></i>Order Management</h2>
+        <div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon primary">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stats-number" th:text="${totalOrders}">0</div>
+                <div class="stats-label">Total Orders</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon accent">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stats-number" th:text="${pendingOrders}">0</div>
+                <div class="stats-label">Pending Orders</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon secondary">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stats-number" th:text="${confirmedOrders}">0</div>
+                <div class="stats-label">Confirmed Orders</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-icon primary">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <div class="stats-number" th:text="${deliveredOrders}">0</div>
+                <div class="stats-label">Delivered Orders</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterOrders('all')">All Orders</button>
+        <button class="filter-tab" onclick="filterOrders('PENDING')">Pending</button>
+        <button class="filter-tab" onclick="filterOrders('CONFIRMED')">Confirmed</button>
+        <button class="filter-tab" onclick="filterOrders('PROCESSING')">Processing</button>
+        <button class="filter-tab" onclick="filterOrders('SHIPPED')">Shipped</button>
+        <button class="filter-tab" onclick="filterOrders('DELIVERED')">Delivered</button>
+        <button class="filter-tab" onclick="filterOrders('CANCELLED')">Cancelled</button>
+    </div>
+
+    <!-- Orders List -->
+    <div th:if="${!orders.empty}" style="position: relative; z-index: 1;">
+        <div th:each="order : ${orders}" class="order-card" th:data-status="${order.status.name()}">
+            <div class="order-header">
+                <div class="row align-items-center">
+                    <div class="col-md-4">
+                        <h5 class="mb-1">Order #<span th:text="${order.id}">12345</span></h5>
+                        <small class="text-muted" th:text="${#temporals.format(order.orderDate, 'MMM dd, yyyy HH:mm')}">Jan 15, 2024 10:30</small>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted">Customer ID: <span th:text="${order.userId}">123</span></small>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                            <span th:class="'status-badge status-' + ${order.status.name().toLowerCase()}"
+                                  th:text="${order.status.name()}">PENDING</span>
+                    </div>
+                </div>
+            </div>
+            <div class="order-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Order Items (<span th:text="${order.orderItems.size()}">0</span>)</h6>
+                        <div th:each="item : ${order.orderItems}" class="mb-1">
+                            <small class="text-muted">
+                                <span th:text="${item.productTitle}">Product Name</span> ×
+                                <span th:text="${item.quantity}">1</span>
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <div class="mb-2">
+                            <strong>Total: <span th:text="'Rs ' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">Rs 0.00</span></strong>
+                        </div>
+                        <div class="btn-group dropend"> <!-- Changed to dropend for better positioning -->
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Update Status
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="d-inline w-100">
+                                        <input type="hidden" name="status" value="CONFIRMED">
+                                        <button type="submit" class="dropdown-item">Confirm</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="d-inline w-100">
+                                        <input type="hidden" name="status" value="PROCESSING">
+                                        <button type="submit" class="dropdown-item">Processing</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="d-inline w-100">
+                                        <input type="hidden" name="status" value="SHIPPED">
+                                        <button type="submit" class="dropdown-item">Shipped</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="d-inline w-100">
+                                        <input type="hidden" name="status" value="DELIVERED">
+                                        <button type="submit" class="dropdown-item">Delivered</button>
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider m-0"></li>
+                                <li>
+                                    <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" class="d-inline w-100">
+                                        <input type="hidden" name="status" value="CANCELLED">
+                                        <button type="submit" class="dropdown-item text-danger">Cancel</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="text-center py-5" th:if="${orders.empty}">
+        <i class="fas fa-shopping-bag" style="font-size: 4rem; color: var(--gray); margin-bottom: 1rem;"></i>
+        <h4>No Orders Found</h4>
+        <p class="text-muted">No orders have been placed yet.</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function filterOrders(status) {
+        // Remove active class from all tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+        // Add active class to clicked tab
+        event.target.classList.add('active');
+
+        // Filter orders by status
+        const orderCards = document.querySelectorAll('.order-card');
+        orderCards.forEach(card => {
+            if (status === 'all' || card.dataset.status === status) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Initialize Bootstrap dropdowns and ensure proper z-index
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize all dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl);
+        });
+
+        // Close dropdown when a form is submitted
+        document.querySelectorAll('.dropdown-menu form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const dropdown = this.closest('.btn-group');
+                const dropdownToggle = dropdown.querySelector('.dropdown-toggle');
+                if (dropdownToggle) {
+                    bootstrap.Dropdown.getInstance(dropdownToggle)?.hide();
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

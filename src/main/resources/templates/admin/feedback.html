@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Management - FreshMart Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 20px;
+        }
+
+        .nav-icons a {
+            color: var(--dark);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-icons a:hover {
+            color: var(--primary);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+
+        .stats-icon.primary {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .stats-icon.secondary {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .stats-icon.accent {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent);
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .feedback-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feedback-header {
+            background: var(--light);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .feedback-body {
+            padding: 1.5rem;
+        }
+
+        .rating-stars {
+            color: #ffc107;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: #f39c12;
+        }
+
+        .status-reviewed {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-replied {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .status-closed {
+            background: rgba(108, 117, 125, 0.1);
+            color: #6c757d;
+        }
+
+        .category-badge {
+            background: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .admin-reply {
+            background: var(--light);
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid var(--gray);
+            color: var(--dark);
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--light);
+        }
+
+        .filter-tabs {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: var(--transition);
+            margin-right: 0.5rem;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: var(--light);
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content d-flex justify-content-between align-items-center">
+                <div class="logo">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>FreshMart Admin</span>
+                </div>
+                <div class="nav-icons">
+                    <a th:href="@{/admin/dashboard}" title="Dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </a>
+                    <a th:href="@{/admin/products}" title="Products">
+                        <i class="fas fa-box"></i>
+                    </a>
+                    <a th:href="@{/admin/orders}" title="Orders">
+                        <i class="fas fa-shopping-bag"></i>
+                    </a>
+                    <a th:href="@{/admin/feedback}" title="Feedback" style="color: var(--primary);">
+                        <i class="fas fa-comment-dots"></i>
+                    </a>
+                    <a th:href="@{/logout}" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-comment-dots me-2"></i>Feedback Management</h2>
+            <div>
+                <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon primary">
+                        <i class="fas fa-comment-dots"></i>
+                    </div>
+                    <div class="stats-number" th:text="${totalFeedback}">0</div>
+                    <div class="stats-label">Total Feedback</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon accent">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stats-number" th:text="${pendingFeedback}">0</div>
+                    <div class="stats-label">Pending Review</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon secondary">
+                        <i class="fas fa-reply"></i>
+                    </div>
+                    <div class="stats-number" th:text="${repliedFeedback}">0</div>
+                    <div class="stats-label">Replied</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon primary">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stats-number" th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">0.0</div>
+                    <div class="stats-label">Average Rating</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="search-box">
+            <form method="get" action="/admin/feedback">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Search Feedback</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               placeholder="Search by title or message..." th:value="${param.search}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Filter by Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">All Status</option>
+                            <option th:each="status : ${statuses}" th:value="${status.name()}" 
+                                    th:selected="${param.status == status.name()}" th:text="${status.displayName}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="category" class="form-label">Filter by Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">All Categories</option>
+                            <option th:each="category : ${categories}" th:value="${category.name()}" 
+                                    th:selected="${param.category == category.name()}" th:text="${category.displayName}">Category</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Feedback List -->
+        <div th:if="${!feedback.empty}">
+            <div th:each="fb : ${feedback}" class="feedback-card">
+                <div class="feedback-header">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-1" th:text="${fb.title}">Feedback Title</h5>
+                            <small class="text-muted" th:text="${#temporals.format(fb.createdAt, 'MMM dd, yyyy HH:mm')}">Jan 15, 2024 10:30</small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <span th:class="'status-badge status-' + ${fb.status.name().toLowerCase()}" 
+                                  th:text="${fb.status.displayName}">PENDING</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="feedback-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="rating-stars">
+                                <span th:each="i : ${#numbers.sequence(1, 5)}">
+                                    <i th:class="${i <= fb.rating} ? 'fas fa-star' : 'far fa-star'"></i>
+                                </span>
+                                <span class="ms-2 text-muted" th:text="'(' + ${fb.rating} + '/5)'">(5/5)</span>
+                            </div>
+                            <p class="mb-2" th:text="${fb.message}">Feedback message content...</p>
+                            <div class="d-flex gap-2 mb-2">
+                                <span class="category-badge" th:text="${fb.category.displayName}">Category</span>
+                                <span th:if="${fb.orderId}" class="badge bg-secondary">Order #<span th:text="${fb.orderId}">123</span></span>
+                                <span th:if="${fb.isAnonymous}" class="badge bg-info">Anonymous</span>
+                                <span th:if="${!fb.isPublic}" class="badge bg-warning">Private</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="mb-2">
+                                <a th:href="@{/admin/feedback/{id}(id=${fb.id})}" class="btn btn-primary me-2">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                <div class="btn-group">
+                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        Actions
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" th:href="@{/admin/feedback/{id}/status(id=${fb.id}, status='REVIEWED')}">Mark as Reviewed</a></li>
+                                        <li><a class="dropdown-item" th:href="@{/admin/feedback/{id}/status(id=${fb.id}, status='CLOSED')}">Close</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" th:href="@{/admin/feedback/{id}/delete(id=${fb.id})}" 
+                                               onclick="return confirm('Are you sure you want to delete this feedback?')">Delete</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Reply -->
+                    <div th:if="${fb.adminReply}" class="admin-reply">
+                        <h6 class="mb-2">
+                            <i class="fas fa-reply me-2"></i>Admin Reply
+                            <small class="text-muted" th:text="${#temporals.format(fb.adminReplyDate, 'MMM dd, yyyy HH:mm')}">Jan 15, 2024 10:30</small>
+                        </h6>
+                        <p class="mb-0" th:text="${fb.adminReply}">Admin reply content...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="text-center py-5" th:if="${feedback.empty}">
+            <i class="fas fa-comment-dots" style="font-size: 4rem; color: var(--gray); margin-bottom: 1rem;"></i>
+            <h4>No Feedback Found</h4>
+            <p class="text-muted">No feedback matches your current filters.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

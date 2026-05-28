@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - FreshMart Supermarket</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), #27ae60);
+            box-shadow: var(--shadow);
+        }
+
+        .profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), #27ae60);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 2px solid rgba(46, 204, 113, 0.1);
+            padding: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.2rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        .form-control {
+            border: 2px solid rgba(149, 165, 166, 0.3);
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #27ae60);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #27ae60, var(--primary));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid rgba(149, 165, 166, 0.3);
+            color: var(--dark);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-outline-secondary:hover {
+            border-color: var(--primary);
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--primary);
+        }
+
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.1);
+            border: 1px solid var(--primary);
+            color: #27ae60;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #c0392b;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .text-danger {
+            font-size: 0.875rem;
+            margin-top: 5px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-right: 20px;
+            border: 4px solid white;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-shopping-basket me-2"></i>FreshMart Supermarket
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/customer/dashboard}">
+                <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container profile-container mt-4">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <div>
+                        <h1 class="mb-1">Edit Profile</h1>
+                        <p class="mb-0">Update your personal information</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="action-buttons justify-content-end">
+                    <a th:href="@{/customer/profile}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle me-2"></i>
+            <div>
+                <strong>Success!</strong>
+                <div th:text="${success}" class="mt-1"></div>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <div>
+                <strong>Error!</strong>
+                <div th:text="${error}" class="mt-1"></div>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div class="card profile-card">
+        <div class="card-header">
+            <i class="fas fa-user-edit me-2"></i> Personal Information
+        </div>
+        <div class="card-body">
+            <form th:action="@{/customer/profile/update}" th:object="${customer}" method="post" id="profileForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               placeholder="Enter your full name" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               placeholder="Enter your email address" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                               placeholder="Enter your phone number" required>
+                        <div class="text-danger" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="address" class="form-label">Delivery Address</label>
+                        <textarea class="form-control" id="address" th:field="*{address}"
+                                  placeholder="Enter your delivery address" rows="3"></textarea>
+                        <div class="text-danger" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <a th:href="@{/customer/profile}" class="btn btn-outline-secondary flex-fill">
+                        <i class="fas fa-times me-2"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="fas fa-save me-2"></i> Update Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Important Notes -->
+    <div class="card profile-card">
+        <div class="card-header">
+            <i class="fas fa-info-circle me-2"></i> Important Information
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info border-0">
+                <h6 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>Please Note:</h6>
+                <ul class="mb-0">
+                    <li>Your email address is used for login and important notifications</li>
+                    <li>Phone number is required for delivery purposes</li>
+                    <li>Address updates will affect future deliveries</li>
+                    <li>Changes to your email will require verification</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Form validation
+        const profileForm = document.getElementById('profileForm');
+
+        profileForm.addEventListener('submit', function(e) {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+
+            if (!name) {
+                e.preventDefault();
+                alert('Please enter your full name');
+                return;
+            }
+
+            if (!email) {
+                e.preventDefault();
+                alert('Please enter your email address');
+                return;
+            }
+
+            if (!phone) {
+                e.preventDefault();
+                alert('Please enter your phone number');
+                return;
+            }
+
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                return;
+            }
+        });
+    });
+</script>
+</body>
+</html>

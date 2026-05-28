@@ -1,0 +1,290 @@
+<html>
+<head>
+<title>FeedbackController.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+FeedbackController.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">usermanagement</span><span class="s2">.</span><span class="s1">controller</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">com</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">usermanagement</span><span class="s2">.</span><span class="s1">entity</span><span class="s2">.</span><span class="s1">Feedback</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">com</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">usermanagement</span><span class="s2">.</span><span class="s1">entity</span><span class="s2">.</span><span class="s1">User</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">com</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">usermanagement</span><span class="s2">.</span><span class="s1">service</span><span class="s2">.</span><span class="s1">FeedbackService</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">com</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">usermanagement</span><span class="s2">.</span><span class="s1">service</span><span class="s2">.</span><span class="s1">UserService</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">beans</span><span class="s2">.</span><span class="s1">factory</span><span class="s2">.</span><span class="s1">annotation</span><span class="s2">.</span><span class="s1">Autowired</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">security</span><span class="s2">.</span><span class="s1">core</span><span class="s2">.</span><span class="s1">Authentication</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">stereotype</span><span class="s2">.</span><span class="s1">Controller</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">ui</span><span class="s2">.</span><span class="s1">Model</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">web</span><span class="s2">.</span><span class="s1">bind</span><span class="s2">.</span><span class="s1">annotation</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">org</span><span class="s2">.</span><span class="s1">springframework</span><span class="s2">.</span><span class="s1">web</span><span class="s2">.</span><span class="s1">servlet</span><span class="s2">.</span><span class="s1">mvc</span><span class="s2">.</span><span class="s1">support</span><span class="s2">.</span><span class="s1">RedirectAttributes</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">time</span><span class="s2">.</span><span class="s1">LocalDateTime</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">List</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">util</span><span class="s2">.</span><span class="s1">Optional</span><span class="s2">;</span>
+
+<span class="s1">@Controller</span>
+<span class="s0">public class </span><span class="s1">FeedbackController </span><span class="s2">{</span>
+
+    <span class="s1">@Autowired</span>
+    <span class="s0">private </span><span class="s1">FeedbackService feedbackService</span><span class="s2">;</span>
+    
+    <span class="s1">@Autowired</span>
+    <span class="s0">private </span><span class="s1">UserService userService</span><span class="s2">;</span>
+
+    <span class="s3">// Customer feedback pages</span>
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/customer/feedback&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String customerFeedback</span><span class="s2">(</span><span class="s1">Authentication authentication</span><span class="s2">, </span><span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">authentication </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| !</span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">isAuthenticated</span><span class="s2">()) {</span>
+            <span class="s0">return </span><span class="s4">&quot;redirect:/login&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">();</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">User</span><span class="s2">&gt; </span><span class="s1">userOptional </span><span class="s2">= </span><span class="s1">userService</span><span class="s2">.</span><span class="s1">findByEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">User user </span><span class="s2">= </span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+            <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Feedback</span><span class="s2">&gt; </span><span class="s1">userFeedback </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findByUserId</span><span class="s2">(</span><span class="s1">user</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">());</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;user&quot;</span><span class="s2">, </span><span class="s1">user</span><span class="s2">);</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s1">userFeedback</span><span class="s2">);</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;categories&quot;</span><span class="s2">, </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackCategory</span><span class="s2">.</span><span class="s1">values</span><span class="s2">());</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;customer/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/customer/feedback/create&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String createFeedbackForm</span><span class="s2">(</span><span class="s1">@RequestParam</span><span class="s2">(</span><span class="s1">required </span><span class="s2">= </span><span class="s0">false</span><span class="s2">) </span><span class="s1">Long orderId</span><span class="s2">, </span>
+                                   <span class="s1">Authentication authentication</span><span class="s2">, </span><span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">authentication </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| !</span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">isAuthenticated</span><span class="s2">()) {</span>
+            <span class="s0">return </span><span class="s4">&quot;redirect:/login&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">();</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">User</span><span class="s2">&gt; </span><span class="s1">userOptional </span><span class="s2">= </span><span class="s1">userService</span><span class="s2">.</span><span class="s1">findByEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">User user </span><span class="s2">= </span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;user&quot;</span><span class="s2">, </span><span class="s1">user</span><span class="s2">);</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;orderId&quot;</span><span class="s2">, </span><span class="s1">orderId</span><span class="s2">);</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;categories&quot;</span><span class="s2">, </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackCategory</span><span class="s2">.</span><span class="s1">values</span><span class="s2">());</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s0">new </span><span class="s1">Feedback</span><span class="s2">());</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;customer/create-feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@PostMapping</span><span class="s2">(</span><span class="s4">&quot;/customer/feedback/create&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String createFeedback</span><span class="s2">(</span><span class="s1">@ModelAttribute Feedback feedback</span><span class="s2">,</span>
+                               <span class="s1">@RequestParam</span><span class="s2">(</span><span class="s1">required </span><span class="s2">= </span><span class="s0">false</span><span class="s2">) </span><span class="s1">Long orderId</span><span class="s2">,</span>
+                               <span class="s1">Authentication authentication</span><span class="s2">,</span>
+                               <span class="s1">RedirectAttributes redirectAttributes</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">authentication </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| !</span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">isAuthenticated</span><span class="s2">()) {</span>
+            <span class="s0">return </span><span class="s4">&quot;redirect:/login&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">();</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">User</span><span class="s2">&gt; </span><span class="s1">userOptional </span><span class="s2">= </span><span class="s1">userService</span><span class="s2">.</span><span class="s1">findByEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">User user </span><span class="s2">= </span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+            
+            <span class="s3">// Validate feedback</span>
+            <span class="s0">if </span><span class="s2">(!</span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">isValidFeedback</span><span class="s2">(</span><span class="s1">feedback</span><span class="s2">)) {</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;Please fill in all required fields correctly.&quot;</span><span class="s2">);</span>
+                <span class="s0">return </span><span class="s4">&quot;redirect:/customer/feedback/create&quot; </span><span class="s2">+ (</span><span class="s1">orderId </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">? </span><span class="s4">&quot;?orderId=&quot; </span><span class="s2">+ </span><span class="s1">orderId </span><span class="s2">: </span><span class="s4">&quot;&quot;</span><span class="s2">);</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// Check if user can submit feedback for this order</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">orderId </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">canUserSubmitFeedback</span><span class="s2">(</span><span class="s1">user</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">(), </span><span class="s1">orderId</span><span class="s2">)) {</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;You have already submitted feedback for this order.&quot;</span><span class="s2">);</span>
+                <span class="s0">return </span><span class="s4">&quot;redirect:/customer/feedback&quot;</span><span class="s2">;</span>
+            <span class="s2">}</span>
+
+            <span class="s3">// Create feedback</span>
+            <span class="s1">Feedback createdFeedback </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">createFeedback</span><span class="s2">(</span>
+                <span class="s1">user</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">(),</span>
+                <span class="s1">orderId</span><span class="s2">,</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getRating</span><span class="s2">(),</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getTitle</span><span class="s2">(),</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">(),</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getCategory</span><span class="s2">(),</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getIsPublic</span><span class="s2">(),</span>
+                <span class="s1">feedback</span><span class="s2">.</span><span class="s1">getIsAnonymous</span><span class="s2">()</span>
+            <span class="s2">);</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">createdFeedback </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) {</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;success&quot;</span><span class="s2">, </span><span class="s4">&quot;Feedback submitted successfully!&quot;</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;Failed to submit feedback. Please try again.&quot;</span><span class="s2">);</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;redirect:/customer/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/customer/feedback/{id}&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String viewFeedback</span><span class="s2">(</span><span class="s1">@PathVariable Long id</span><span class="s2">, </span><span class="s1">Authentication authentication</span><span class="s2">, </span><span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">authentication </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| !</span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">isAuthenticated</span><span class="s2">()) {</span>
+            <span class="s0">return </span><span class="s4">&quot;redirect:/login&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">();</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">User</span><span class="s2">&gt; </span><span class="s1">userOptional </span><span class="s2">= </span><span class="s1">userService</span><span class="s2">.</span><span class="s1">findByEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">User user </span><span class="s2">= </span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+            <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">Feedback</span><span class="s2">&gt; </span><span class="s1">feedbackOptional </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findById</span><span class="s2">(</span><span class="s1">id</span><span class="s2">);</span>
+            
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">feedbackOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+                <span class="s1">Feedback feedback </span><span class="s2">= </span><span class="s1">feedbackOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+                <span class="s3">// Check if user owns this feedback</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">feedback</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">().</span><span class="s1">equals</span><span class="s2">(</span><span class="s1">user</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">())) {</span>
+                    <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s1">feedback</span><span class="s2">);</span>
+                    <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;user&quot;</span><span class="s2">, </span><span class="s1">user</span><span class="s2">);</span>
+                    <span class="s0">return </span><span class="s4">&quot;customer/feedback-detail&quot;</span><span class="s2">;</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;redirect:/customer/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// Admin feedback management</span>
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/admin/feedback&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String adminFeedback</span><span class="s2">(</span><span class="s1">@RequestParam</span><span class="s2">(</span><span class="s1">required </span><span class="s2">= </span><span class="s0">false</span><span class="s2">) </span><span class="s1">String status</span><span class="s2">,</span>
+                               <span class="s1">@RequestParam</span><span class="s2">(</span><span class="s1">required </span><span class="s2">= </span><span class="s0">false</span><span class="s2">) </span><span class="s1">String category</span><span class="s2">,</span>
+                               <span class="s1">@RequestParam</span><span class="s2">(</span><span class="s1">required </span><span class="s2">= </span><span class="s0">false</span><span class="s2">) </span><span class="s1">String search</span><span class="s2">,</span>
+                               <span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Feedback</span><span class="s2">&gt; </span><span class="s1">feedbackList</span><span class="s2">;</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">search </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">search</span><span class="s2">.</span><span class="s1">trim</span><span class="s2">().</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">searchFeedback</span><span class="s2">(</span><span class="s1">search</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">else if </span><span class="s2">(</span><span class="s1">status </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">status</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackStatus feedbackStatus </span><span class="s2">= </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackStatus</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">status</span><span class="s2">.</span><span class="s1">toUpperCase</span><span class="s2">());</span>
+                <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getPublicFeedbackByStatus</span><span class="s2">(</span><span class="s1">feedbackStatus</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IllegalArgumentException e</span><span class="s2">) {</span>
+                <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findAll</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">else if </span><span class="s2">(</span><span class="s1">category </span><span class="s2">!= </span><span class="s0">null </span><span class="s2">&amp;&amp; !</span><span class="s1">category</span><span class="s2">.</span><span class="s1">isEmpty</span><span class="s2">()) {</span>
+            <span class="s0">try </span><span class="s2">{</span>
+                <span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackCategory feedbackCategory </span><span class="s2">= </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackCategory</span><span class="s2">.</span><span class="s1">valueOf</span><span class="s2">(</span><span class="s1">category</span><span class="s2">.</span><span class="s1">toUpperCase</span><span class="s2">());</span>
+                <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getFeedbackByCategory</span><span class="s2">(</span><span class="s1">feedbackCategory</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IllegalArgumentException e</span><span class="s2">) {</span>
+                <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findAll</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">feedbackList </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findAll</span><span class="s2">();</span>
+        <span class="s2">}</span>
+        
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s1">feedbackList</span><span class="s2">);</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;categories&quot;</span><span class="s2">, </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackCategory</span><span class="s2">.</span><span class="s1">values</span><span class="s2">());</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;statuses&quot;</span><span class="s2">, </span><span class="s1">Feedback</span><span class="s2">.</span><span class="s1">FeedbackStatus</span><span class="s2">.</span><span class="s1">values</span><span class="s2">());</span>
+        
+        <span class="s3">// Add statistics</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;totalFeedback&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getTotalFeedbackCount</span><span class="s2">());</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;pendingFeedback&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getPendingFeedbackCount</span><span class="s2">());</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;repliedFeedback&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getRepliedFeedbackCount</span><span class="s2">());</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;averageRating&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getAverageRating</span><span class="s2">());</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;admin/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/admin/feedback/{id}&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String adminViewFeedback</span><span class="s2">(</span><span class="s1">@PathVariable Long id</span><span class="s2">, </span><span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">Feedback</span><span class="s2">&gt; </span><span class="s1">feedbackOptional </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">findById</span><span class="s2">(</span><span class="s1">id</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">feedbackOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s1">feedbackOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">());</span>
+            <span class="s0">return </span><span class="s4">&quot;admin/feedback-detail&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">return </span><span class="s4">&quot;redirect:/admin/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@PostMapping</span><span class="s2">(</span><span class="s4">&quot;/admin/feedback/{id}/reply&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String addAdminReply</span><span class="s2">(</span><span class="s1">@PathVariable Long id</span><span class="s2">, </span>
+                               <span class="s1">@RequestParam String adminReply</span><span class="s2">,</span>
+                               <span class="s1">Authentication authentication</span><span class="s2">,</span>
+                               <span class="s1">RedirectAttributes redirectAttributes</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">authentication </span><span class="s2">== </span><span class="s0">null </span><span class="s2">|| !</span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">isAuthenticated</span><span class="s2">()) {</span>
+            <span class="s0">return </span><span class="s4">&quot;redirect:/login&quot;</span><span class="s2">;</span>
+        <span class="s2">}</span>
+
+        <span class="s1">String email </span><span class="s2">= </span><span class="s1">authentication</span><span class="s2">.</span><span class="s1">getName</span><span class="s2">();</span>
+        <span class="s1">Optional</span><span class="s2">&lt;</span><span class="s1">User</span><span class="s2">&gt; </span><span class="s1">userOptional </span><span class="s2">= </span><span class="s1">userService</span><span class="s2">.</span><span class="s1">findByEmail</span><span class="s2">(</span><span class="s1">email</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">isPresent</span><span class="s2">()) {</span>
+            <span class="s1">User admin </span><span class="s2">= </span><span class="s1">userOptional</span><span class="s2">.</span><span class="s1">get</span><span class="s2">();</span>
+            <span class="s1">Feedback updatedFeedback </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">addAdminReply</span><span class="s2">(</span><span class="s1">id</span><span class="s2">, </span><span class="s1">adminReply</span><span class="s2">, </span><span class="s1">admin</span><span class="s2">.</span><span class="s1">getUserId</span><span class="s2">());</span>
+            
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">updatedFeedback </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) {</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;success&quot;</span><span class="s2">, </span><span class="s4">&quot;Reply added successfully!&quot;</span><span class="s2">);</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;Failed to add reply. Please try again.&quot;</span><span class="s2">);</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;redirect:/admin/feedback/&quot; </span><span class="s2">+ </span><span class="s1">id</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@PostMapping</span><span class="s2">(</span><span class="s4">&quot;/admin/feedback/{id}/status&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String updateFeedbackStatus</span><span class="s2">(</span><span class="s1">@PathVariable Long id</span><span class="s2">, </span>
+                                     <span class="s1">@RequestParam Feedback</span><span class="s2">.</span><span class="s1">FeedbackStatus status</span><span class="s2">,</span>
+                                     <span class="s1">RedirectAttributes redirectAttributes</span><span class="s2">) {</span>
+        <span class="s1">Feedback updatedFeedback </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">updateFeedbackStatus</span><span class="s2">(</span><span class="s1">id</span><span class="s2">, </span><span class="s1">status</span><span class="s2">);</span>
+        
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">updatedFeedback </span><span class="s2">!= </span><span class="s0">null</span><span class="s2">) {</span>
+            <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;success&quot;</span><span class="s2">, </span><span class="s4">&quot;Feedback status updated successfully!&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;Failed to update status. Please try again.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;redirect:/admin/feedback/&quot; </span><span class="s2">+ </span><span class="s1">id</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@PostMapping</span><span class="s2">(</span><span class="s4">&quot;/admin/feedback/{id}/delete&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String deleteFeedback</span><span class="s2">(</span><span class="s1">@PathVariable Long id</span><span class="s2">, </span><span class="s1">RedirectAttributes redirectAttributes</span><span class="s2">) {</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">deleteFeedback</span><span class="s2">(</span><span class="s1">id</span><span class="s2">);</span>
+            <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;success&quot;</span><span class="s2">, </span><span class="s4">&quot;Feedback deleted successfully!&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">Exception e</span><span class="s2">) {</span>
+            <span class="s1">redirectAttributes</span><span class="s2">.</span><span class="s1">addFlashAttribute</span><span class="s2">(</span><span class="s4">&quot;error&quot;</span><span class="s2">, </span><span class="s4">&quot;Failed to delete feedback. Please try again.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+        
+        <span class="s0">return </span><span class="s4">&quot;redirect:/admin/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// Public feedback page (for displaying public feedback)</span>
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/feedback&quot;</span><span class="s2">)</span>
+    <span class="s0">public </span><span class="s1">String publicFeedback</span><span class="s2">(</span><span class="s1">Model model</span><span class="s2">) {</span>
+        <span class="s1">List</span><span class="s2">&lt;</span><span class="s1">Feedback</span><span class="s2">&gt; </span><span class="s1">publicFeedback </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getPublicFeedback</span><span class="s2">();</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;feedback&quot;</span><span class="s2">, </span><span class="s1">publicFeedback</span><span class="s2">);</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;averageRating&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getAverageRating</span><span class="s2">());</span>
+        <span class="s1">model</span><span class="s2">.</span><span class="s1">addAttribute</span><span class="s2">(</span><span class="s4">&quot;ratingDistribution&quot;</span><span class="s2">, </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getRatingDistribution</span><span class="s2">());</span>
+        <span class="s0">return </span><span class="s4">&quot;public/feedback&quot;</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s3">// API endpoints for AJAX requests</span>
+    <span class="s1">@GetMapping</span><span class="s2">(</span><span class="s4">&quot;/api/feedback/stats&quot;</span><span class="s2">)</span>
+    <span class="s1">@ResponseBody</span>
+    <span class="s0">public </span><span class="s1">Object getFeedbackStats</span><span class="s2">() {</span>
+        <span class="s0">return new </span><span class="s1">Object</span><span class="s2">() {</span>
+            <span class="s0">public final </span><span class="s1">Long total </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getTotalFeedbackCount</span><span class="s2">();</span>
+            <span class="s0">public final </span><span class="s1">Long pending </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getPendingFeedbackCount</span><span class="s2">();</span>
+            <span class="s0">public final </span><span class="s1">Long replied </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getRepliedFeedbackCount</span><span class="s2">();</span>
+            <span class="s0">public final </span><span class="s1">Double averageRating </span><span class="s2">= </span><span class="s1">feedbackService</span><span class="s2">.</span><span class="s1">getAverageRating</span><span class="s2">();</span>
+        <span class="s2">};</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>

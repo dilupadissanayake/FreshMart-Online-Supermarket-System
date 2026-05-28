@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart - Browse Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f9f9f9;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 20px;
+            font-size: 20px;
+        }
+
+        .nav-icons a {
+            color: var(--dark);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-icons a:hover {
+            color: var(--primary);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-filter {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .category-btn {
+            background: var(--light);
+            border: none;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            transition: var(--transition);
+            color: var(--dark);
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-unit {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .product-category {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .stock-status {
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .stock-in {
+            color: var(--primary);
+        }
+
+        .stock-low {
+            color: var(--accent);
+        }
+
+        .btn-add-cart {
+            background: var(--primary);
+            border: none;
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            color: white;
+            font-weight: 500;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-add-cart:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-add-cart:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content d-flex justify-content-between align-items-center">
+                <div class="logo">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>FreshMart</span>
+                </div>
+                <div class="nav-icons">
+                    <a th:href="@{/customer/dashboard}" title="Dashboard">
+                        <i class="fas fa-home"></i>
+                    </a>
+                    <a th:href="@{/cart}" title="Cart" style="position: relative;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cart-count">0</span>
+                    </a>
+                    <a th:href="@{/logout}" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-4">
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <h5 class="mb-3">Filter by Category</h5>
+            <div class="d-flex flex-wrap">
+                <button class="category-btn" th:classappend="${selectedCategory == null} ? 'active'" 
+                        th:onclick="'filterByCategory(null)'">All Products</button>
+                <button th:each="category : ${categories}" 
+                        th:class="'category-btn' + (${category.name == selectedCategory} ? ' active' : '')"
+                        th:onclick="'filterByCategory(\'' + ${category.name} + '\')'"
+                        th:text="${category.name}">Category</button>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="row g-4" th:if="${!products.empty}">
+            <div class="col-lg-3 col-md-4 col-sm-6" th:each="product : ${products}">
+                <div class="product-card">
+                    <img th:src="${product.imageUrl}" th:alt="${product.title}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-title" th:text="${product.title}">Product Name</div>
+                        <div class="product-price" th:text="'Rs ' + ${#numbers.formatDecimal(product.price, 1, 2)}">Rs 0.00</div>
+                        <div class="product-unit" th:text="${product.unit}">/ each</div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="product-category" th:text="${product.category}">Category</span>
+                            <span th:class="'stock-status ' + (${product.quantity > product.reorderLevel} ? 'stock-in' : 'stock-low')"
+                                  th:text="${product.quantity > product.reorderLevel} ? 'In Stock' : 'Low Stock'">Stock Status</span>
+                        </div>
+                        <button class="btn-add-cart" th:onclick="'addToCart(' + ${product.id} + ')'"
+                                th:disabled="${product.quantity <= 0}">
+                            <i class="fas fa-cart-plus me-2"></i>
+                            <span th:text="${product.quantity > 0} ? 'Add to Cart' : 'Out of Stock'">Add to Cart</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" th:if="${products.empty}">
+            <i class="fas fa-box-open"></i>
+            <h4>No Products Found</h4>
+            <p>No products are available in this category.</p>
+            <a th:href="@{/customer/products}" class="btn btn-primary">
+                <i class="fas fa-refresh me-2"></i>View All Products
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Cart functionality
+        function loadCart() {
+            try {
+                return JSON.parse(localStorage.getItem('fm_cart') || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveCart(items) {
+            localStorage.setItem('fm_cart', JSON.stringify(items));
+        }
+
+        function updateCartCount() {
+            const cart = loadCart();
+            const count = cart.reduce((sum, item) => sum + (item.qty || 0), 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        async function addToCart(productId) {
+            try {
+                // Fetch product details from server
+                const response = await fetch(`/api/products/${productId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch product details');
+                }
+                const product = await response.json();
+                
+                const cart = loadCart();
+                const existingItem = cart.find(item => item.id === productId);
+                
+                if (existingItem) {
+                    existingItem.qty = (existingItem.qty || 0) + 1;
+                } else {
+                    cart.push({
+                        id: product.id,
+                        qty: 1,
+                        title: product.title,
+                        price: product.price,
+                        imageUrl: product.imageUrl,
+                        category: product.category,
+                        unit: product.unit
+                    });
+                }
+                
+                saveCart(cart);
+                updateCartCount();
+                
+                // Show success message
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check me-2"></i>Added!';
+                btn.style.background = '#27ae60';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                }, 1000);
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                alert('Failed to add item to cart. Please try again.');
+            }
+        }
+
+        function filterByCategory(category) {
+            const url = category ? `/customer/products?category=${encodeURIComponent(category)}` : '/customer/products';
+            window.location.href = url;
+        }
+
+        // Initialize cart count
+        document.addEventListener('DOMContentLoaded', updateCartCount);
+    </script>
+</body>
+</html>
